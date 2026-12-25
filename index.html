@@ -3,749 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alexita — Carta y Frascos</title>
+  <title>Alexita — Universo de emociones</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #07050a;
-      --rose: #ff4d79;
-      --gold: #f5c97b;
-      --ink: #fff5f8;
-      --muted: rgba(255, 232, 239, 0.74);
-      --glass: rgba(18, 12, 24, 0.68);
-      --border: rgba(255, 205, 220, 0.22);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      overflow-x: hidden;
-    }
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 0;
-    }
-
-    /* Portada */
-    #intro {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 25% 25%, rgba(255, 77, 121, 0.18), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(245, 201, 123, 0.14), transparent 50%),
-        #07050a;
-      transition: opacity 0.8s ease, visibility 0.8s ease;
-    }
-    #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .intro-box {
-      max-width: 520px;
-      width: 100%;
-      padding: 42px 32px;
-      border-radius: 28px;
-      background: rgba(16, 11, 22, 0.78);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      text-align: center;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
-    }
-    .tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 14px;
-    }
-    .intro-box h1 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-weight: 500;
-      font-size: clamp(2.3rem, 6vw, 3.5rem);
-      line-height: 1.05;
-      margin-bottom: 14px;
-    }
-    .intro-box h1 em { color: var(--rose); font-style: italic; }
-    .intro-box p { color: var(--muted); font-size: 0.98rem; line-height: 1.65; margin-bottom: 26px; }
-    .btn-primary {
-      border: 1px solid rgba(245, 201, 123, 0.55);
-      background: linear-gradient(135deg, rgba(255, 77, 121, 0.35), rgba(245, 201, 123, 0.22));
-      color: var(--ink);
-      padding: 13px 30px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 77, 121, 0.3); }
-
-    /* Contenido principal */
-    .page {
-      position: relative;
-      z-index: 5;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 20px 80px;
-      opacity: 0;
-      transition: opacity 0.9s ease;
-    }
-    .page.visible { opacity: 1; }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    .chip {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .chip:hover { color: var(--ink); border-color: rgba(245, 201, 123, 0.55); }
-
-    .hero-spacer {
-      min-height: 54vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 18px;
-    }
-
-    .letter-dock {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      border-radius: 22px;
-      padding: 20px 24px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-    }
-    .letter-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    .letter-quote {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      line-height: 1.3;
-      margin-bottom: 14px;
-    }
-    .letter-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--ink);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .btn-ghost:hover { background: rgba(255, 77, 121, 0.24); }
-
-    /* Sección de frascos */
-    .jars-section {
-      margin-top: 64px;
-      background: rgba(13, 9, 19, 0.74);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      border-radius: 28px;
-      padding: 34px 24px;
-    }
-    .jars-title {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-    .jars-title span {
-      font-size: 0.76rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    .jars-title h2 {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(2rem, 4.5vw, 3rem);
-      font-weight: 500;
-      margin-top: 6px;
-    }
-    .jars-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 18px;
-    }
-    .jar-card {
-      --accent: #ff9ebb;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px;
-      padding: 22px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .jar-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--accent);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-    }
-    .jar-svg { width: 86px; height: 108px; overflow: visible; }
-    .jar-label { font-weight: 600; font-size: 1rem; letter-spacing: 0.04em; }
-    .jar-sub { font-size: 0.76rem; color: var(--muted); }
-
-    /* Modal interactivo del frasco */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      place-items: center;
-      padding: 20px;
-      background: rgba(4, 3, 7, 0.78);
-      backdrop-filter: blur(10px);
-    }
-    .modal.open { display: grid; }
-    .modal-card {
-      width: min(520px, 100%);
-      background: #140d1d;
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.75);
-      position: relative;
-    }
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1.4rem;
-      cursor: pointer;
-    }
-    .stage {
-      height: 170px;
-      display: grid;
-      place-items: center;
-      margin: 10px 0 18px;
-      position: relative;
-    }
-    .jar-anim {
-      width: 112px;
-      height: 138px;
-      transition: transform 0.4s ease;
-    }
-    .jar-lid {
-      transform-origin: center;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-    }
-    .jar-anim.open .jar-lid {
-      transform: translate(38px, -44px) rotate(36deg);
-      opacity: 0.85;
-    }
-    .jar-anim.shake { animation: shakeJar 0.55s ease-in-out 2; }
-    @keyframes shakeJar {
-      0%, 100% { transform: rotate(0deg); }
-      20% { transform: rotate(-11deg); }
-      40% { transform: rotate(11deg); }
-      60% { transform: rotate(-8deg); }
-      80% { transform: rotate(8deg); }
-    }
-    .paper-note {
-      background: #fff8f3;
-      color: #261622;
-      border-radius: 18px;
-      padding: 22px 20px;
-      margin-bottom: 18px;
-      border: 2px dashed var(--note-accent, #ff8fab);
-      transform: scale(0.88) translateY(10px);
-      opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-    }
-    .paper-note.show { transform: scale(1) translateY(0); opacity: 1; }
-    .paper-note p {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 1.55rem;
-      line-height: 1.32;
-      font-weight: 600;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <canvas id="sky"></canvas>
 
   <section id="intro">
     <div class="intro-box">
-      <div class="tag">Edición privada · 2026</div>
-      <h1>Una noche para <em>Alexita</em></h1>
-      <p>Tu carta en el cielo y cinco frascos secretos para cuando necesites sacar un papelito.</p>
-      <button class="btn-primary" id="openBtn" type="button">Abrir carta</button>
+      <div class="tag">Edición privada · Alexita</div>
+      <h1>Un refugio para <em>cada día</em></h1>
+      <p>Tu carta en el cielo y cinco rincones interactivos con 500 notas pensadas para la distancia.</p>
+      <button class="btn-primary" id="openBtn" type="button">Abrir universo</button>
     </div>
   </section>
 
   <main class="page" id="page">
-    <div class="topbar">
+    <header class="topbar">
       <div class="chip">✨ Para Alexita · <span id="daysCount">0</span> días contando</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="chip" href="#frascos" style="text-decoration:none;">🫙 Ir a los frascos</a>
+      <div class="topbar-actions">
+        <a class="chip" href="#frascos">🫙 Emociones</a>
         <button class="chip" id="soundBtn" type="button">♪ Melodía: Off</button>
       </div>
-    </div>
+    </header>
 
-    <div class="hero-spacer">
+    <section class="hero-spacer">
       <aside class="letter-dock">
         <div class="letter-header">
-          <span>Nota para ti</span>
+          <span>Nota del cielo</span>
           <span id="noteIndex">1 / 5</span>
         </div>
-        <div class="letter-quote" id="quoteText"></div>
+        <p class="letter-quote" id="quoteText"></p>
         <div class="letter-actions">
-          <div style="display:flex;gap:8px;">
+          <div class="btn-row">
             <button class="btn-ghost" id="prevBtn" type="button">← Anterior</button>
-            <button class="btn-ghost" id="nextBtn" type="button">Siguiente nota →</button>
+            <button class="btn-ghost" id="nextBtn" type="button">Siguiente →</button>
           </div>
-          <span style="font-size:0.8rem;color:var(--muted);">— Tuyo, siempre</span>
+          <span class="muted">Te amo.</span>
         </div>
       </aside>
-    </div>
+    </section>
 
     <section class="jars-section" id="frascos">
       <div class="jars-title">
-        <span>Toca un frasco para agitarlo y sacar un papelito</span>
+        <span>Toca una emoción para jugar y descubrir tu mensaje</span>
         <h2>Léeme cuando te sientas…</h2>
       </div>
-      <div class="jars-grid" id="jarsGrid"></div>
+
+      <div class="jars-grid">
+        <button class="jar-card" type="button" data-mood="feliz" style="--accent:#ff9ebb">
+          <span class="jar-badge">32 casillas</span>
+          <span class="jar-name">Feliz</span>
+          <span class="jar-desc">Máquina tragamonedas con moneda</span>
+        </button>
+        <button class="jar-card" type="button" data-mood="triste" style="--accent:#63d2ff">
+          <span class="jar-badge">Riego vivo</span>
+          <span class="jar-name">Triste</span>
+          <span class="jar-desc">Échale agua a la planta</span>
+        </button>
+        <button class="jar-card" type="button" data-mood="enojada" style="--accent:#ff5c77">
+          <span class="jar-badge">Bubble wrap</span>
+          <span class="jar-name">Enojada</span>
+          <span class="jar-desc">Revienta las burbujas hasta la especial</span>
+        </button>
+        <button class="jar-card" type="button" data-mood="desmotivada" style="--accent:#ff9f43">
+          <span class="jar-badge">Luciérnaga</span>
+          <span class="jar-name">Desmotivada</span>
+          <span class="jar-desc">Enciende estrellas y focos</span>
+        </button>
+        <button class="jar-card" type="button" data-mood="preocupada" style="--accent:#6ee79b">
+          <span class="jar-badge">Frasco calma</span>
+          <span class="jar-name">Preocupada</span>
+          <span class="jar-desc">Sacude y despliega un papelito</span>
+        </button>
+      </div>
     </section>
   </main>
 
-  <div class="modal" id="jarModal" aria-hidden="true">
+  <div class="modal" id="gameModal" aria-hidden="true">
     <div class="modal-card">
       <button class="modal-close" id="closeModal" type="button" aria-label="Cerrar">×</button>
-      <div class="tag" id="modalTag">Frasco</div>
-      <h3 id="modalTitle" style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:500;"></h3>
+      <div class="tag" id="modalTag">Emoción</div>
+      <h3 id="modalTitle"></h3>
+      <p class="modal-hint" id="modalHint"></p>
 
-      <div class="stage">
-        <svg class="jar-anim" id="modalJar" viewBox="0 0 120 150"></svg>
-      </div>
+      <div class="game-stage" id="gameStage"></div>
 
-      <div class="paper-note" id="paperNote">
-        <p id="paperText"></p>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn-primary" id="drawAgainBtn" type="button">Sacar otro papelito</button>
-        <button class="btn-ghost" id="shakeAgainBtn" type="button">Agitar frasco</button>
+      <div class="reveal-box" id="revealBox">
+        <div class="reveal-meta" id="revealMeta">Mensaje desbloqueado</div>
+        <p class="reveal-text" id="revealText"></p>
+        <div class="btn-row center">
+          <button class="btn-primary" id="playAgainBtn" type="button">Jugar otra vez</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script>
-    const START_DATE = "2025-01-01";
-    const diffDays = Math.max(1, Math.floor((Date.now() - new Date(START_DATE + "T00:00:00").getTime()) / 86400000));
-    document.getElementById("daysCount").textContent = diffDays;
-
-    const notes = [
-      "Hay silencios contigo que me ordenan más la cabeza que mil conversaciones.",
-      "Me gusta la versión de mí que aparece cuando intentas hacerme reír sin querer.",
-      "Si el día pesa, guarda esta página como un recordatorio de que no estás sola.",
-      "No prometo un guion perfecto, sí estar presente cuando toque sumar.",
-      "Gracias por ser mi coincidencia favorita, Alexita."
-    ];
-
-    const JARS = {
-      feliz: {
-        label: "Feliz",
-        sub: "Para guardar la chispa",
-        color: "#ff9ebb",
-        phrases: [
-          "Tu felicidad ilumina mi día… ¡te amo!",
-          "Ver tu sonrisa es mi mejor regalo.",
-          "Tu alegría es la mía; ¡te adoro!",
-          "Guárdame un poquito de esa risa que contagia.",
-          "Eres mi razón favorita para sonreír.",
-          "Cuando estás bien, todo lo demás acomoda su lugar.",
-          "Que esa sonrisa tuya nunca se apague, Alexita.",
-          "Tu risa es la canción que nunca me canso de repetir.",
-          "Cada momento bonito contigo se queda grabado.",
-          "Mereces ser feliz hoy, mañana y siempre."
-        ]
-      },
-      triste: {
-        label: "Triste",
-        sub: "Para días nublados",
-        color: "#63d2ff",
-        phrases: [
-          "Estoy aquí para ti, en los días buenos y en los grises.",
-          "Tu tristeza me importa; no tienes que cargarla sola.",
-          "Aunque hoy veas nublado, esto también va a pasar.",
-          "En tus días pesados, recuerda todo lo que ya lograste.",
-          "Juntos convertimos lo difícil en respiro.",
-          "Cuentas conmigo, sin condiciones ni prisas.",
-          "En tus días grises te quiero el doble.",
-          "Eres más fuerte de lo que crees; aquí te lo recuerdo.",
-          "No pasa nada por llorar; también es parte de sanar.",
-          "Respira hoy, que mañana volveremos a intentarlo."
-        ]
-      },
-      enojada: {
-        label: "Enojada",
-        sub: "Para bajar la guardia",
-        color: "#ff5c77",
-        phrases: [
-          "Respira hasta diez; todo tiene salida menos rendirse.",
-          "Para un mal rato, un antojo pendiente: yo invito.",
-          "Enfócate en lo que sí puedes controlar hoy.",
-          "No dejes que el coraje te robe tu paz; tú vales más.",
-          "Transforma esa energía en algo que te haga bien.",
-          "Pon tu canción favorita y suelta un poco el nudo.",
-          "Decide hasta dónde te quita calma y suelta el resto.",
-          "Hasta enojada tienes carácter único; te adoro.",
-          "¿Quieres desahogarte o un abrazo en silencio?",
-          "Cuando baje la marea, aquí sigo."
-        ]
-      },
-      desmotivada: {
-        label: "Desmotivada",
-        sub: "Para retomar el rumbo",
-        color: "#ff9f43",
-        phrases: [
-          "Mañana lo veremos con otra luz; esto es momentáneo.",
-          "La meta puede verse lejos, pero cada paso suma.",
-          "Eres capaz de cruzar esto; confío en ti.",
-          "Tu constancia es un súper poder aunque hoy no lo notes.",
-          "La falta de ganas es temporal; tu potencial no.",
-          "No estás sola en esto; tienes mi respaldo.",
-          "A veces los días lentos preparan un buen cierre.",
-          "Si algo se atraviesa, lo resolvemos juntos.",
-          "Tu esfuerzo sí se nota; estoy muy orgulloso de ti.",
-          "Hoy basta con avanzar un milímetro."
-        ]
-      },
-      preocupada: {
-        label: "Preocupada",
-        sub: "Para soltar el control",
-        color: "#6ee79b",
-        phrases: [
-          "Tu valentía en medio del ruido me inspira; te amo.",
-          "Las preocupaciones son pasajeras; lo nuestro aguanta.",
-          "No estás sola en esto: somos equipo.",
-          "Juntos podemos con lo que toque.",
-          "Aunque el camino cueste, camino a tu lado.",
-          "Confío en tu cabeza y en tu corazón para resolverlo.",
-          "Tus pendientes también me importan; vamos paso a paso.",
-          "Casi todo tiene solución si no te ahogas sola.",
-          "Tómate un respiro real, aunque sea por dos minutos.",
-          "Al final todo va a acomodarse; este no es el final."
-        ]
-      }
-    };
-
-    // Notas de la carta
-    let noteIdx = 0;
-    const quoteEl = document.getElementById("quoteText");
-    const indexEl = document.getElementById("noteIndex");
-    const renderNote = () => {
-      quoteEl.textContent = notes[noteIdx];
-      indexEl.textContent = `${noteIdx + 1} / ${notes.length}`;
-    };
-    renderNote();
-    document.getElementById("nextBtn").onclick = () => { noteIdx = (noteIdx + 1) % notes.length; renderNote(); };
-    document.getElementById("prevBtn").onclick = () => { noteIdx = (noteIdx - 1 + notes.length) % notes.length; renderNote(); };
-
-    // SVG de frasco reutilizable
-    function jarSvgMarkup(color, withId = false) {
-      const lidCls = withId ? 'class="jar-lid"' : "";
-      return `
-        <g ${lidCls}>
-          <rect x="26" y="10" width="68" height="18" rx="6" fill="#d8c3a5" stroke="#fff5e4" stroke-width="1.5"/>
-          <line x1="36" y1="10" x2="36" y2="28" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>
-          <line x1="52" y1="10" x2="52" y2="28" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>
-          <line x1="68" y1="10" x2="68" y2="28" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>
-          <line x1="84" y1="10" x2="84" y2="28" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>
-        </g>
-        <rect x="22" y="28" width="76" height="12" rx="4" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.45)"/>
-        <rect x="14" y="38" width="92" height="104" rx="24" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
-        <circle cx="38" cy="118" r="9" fill="${color}" opacity="0.88"/>
-        <circle cx="62" cy="124" r="10" fill="${color}" opacity="0.72"/>
-        <circle cx="84" cy="116" r="8" fill="${color}" opacity="0.9"/>
-        <circle cx="48" cy="102" r="7" fill="#fff3e6" opacity="0.85"/>
-        <circle cx="72" cy="99" r="8" fill="${color}" opacity="0.65"/>
-        <rect x="24" y="66" width="72" height="28" rx="8" fill="#1b1224" stroke="${color}" stroke-width="1.5"/>
-        <path d="M26 48 L26 128" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-linecap="round"/>
-      `;
-    }
-
-    // Renderizar tarjetas de frascos
-    const jarsGrid = document.getElementById("jarsGrid");
-    const decks = {};
-    Object.entries(JARS).forEach(([key, data]) => {
-      decks[key] = [];
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "jar-card";
-      card.style.setProperty("--accent", data.color);
-      card.innerHTML = `
-        <svg class="jar-svg" viewBox="0 0 120 150">${jarSvgMarkup(data.color, false)}</svg>
-        <div class="jar-label" style="color:${data.color}">${data.label}</div>
-        <div class="jar-sub">${data.sub}</div>
-      `;
-      card.onclick = () => openJarModal(key);
-      jarsGrid.appendChild(card);
-    });
-
-    // Modal interactivo
-    const modal = document.getElementById("jarModal");
-    const modalJar = document.getElementById("modalJar");
-    const paperNote = document.getElementById("paperNote");
-    const paperText = document.getElementById("paperText");
-    let activeKey = null;
-
-    function drawPhrase(key) {
-      const data = JARS[key];
-      if (!decks[key].length) {
-        decks[key] = [...data.phrases].sort(() => Math.random() - 0.5);
-      }
-      const phrase = decks[key].pop();
-      paperNote.classList.remove("show");
-      paperNote.style.setProperty("--note-accent", data.color);
-      setTimeout(() => {
-        paperText.textContent = phrase;
-        paperNote.classList.add("show");
-      }, 240);
-    }
-
-    function shakeAndOpen(key) {
-      modalJar.classList.remove("open", "shake");
-      void modalJar.offsetWidth;
-      modalJar.classList.add("shake");
-      setTimeout(() => {
-        modalJar.classList.remove("shake");
-        modalJar.classList.add("open");
-        drawPhrase(key);
-      }, 920);
-    }
-
-    function openJarModal(key) {
-      activeKey = key;
-      const data = JARS[key];
-      document.getElementById("modalTag").textContent = "Frasco interactivo";
-      document.getElementById("modalTitle").textContent = `Cuando te sientas ${data.label}`;
-      modalJar.innerHTML = jarSvgMarkup(data.color, true);
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      shakeAndOpen(key);
-    }
-
-    document.getElementById("closeModal").onclick = () => {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-    };
-    modal.onclick = (e) => { if (e.target === modal) document.getElementById("closeModal").click(); };
-    document.getElementById("drawAgainBtn").onclick = () => activeKey && drawPhrase(activeKey);
-    document.getElementById("shakeAgainBtn").onclick = () => activeKey && shakeAndOpen(activeKey);
-
-    // Melodía suave opcional
-    let audioCtx = null, soundOn = false, timer = null;
-    const chord = [261.63, 329.63, 392.0, 493.88, 587.33];
-    document.getElementById("soundBtn").onclick = () => {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      soundOn = !soundOn;
-      document.getElementById("soundBtn").textContent = soundOn ? "♪ Melodía: On" : "♪ Melodía: Off";
-      if (soundOn) {
-        let step = 0;
-        const play = () => {
-          if (!soundOn) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = chord[step % chord.length];
-          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.4);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.6);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 2.7);
-          step++;
-          timer = setTimeout(play, 1400);
-        };
-        play();
-      } else {
-        clearTimeout(timer);
-      }
-    };
-
-    // Canvas de fondo (estrellas, corazón y flores)
-    const canvas = document.getElementById("sky");
-    const ctx = canvas.getContext("2d");
-    let w, h, dpr, opened = false, t0 = 0, heart = [];
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    const stars = Array.from({ length: 240 }, () => ({
-      x: Math.random() * 2000, y: Math.random() * 1200,
-      r: Math.random() * 1.4 + 0.3, tw: Math.random() * Math.PI * 2, sp: 0.01 + Math.random() * 0.02
-    }));
-
-    function initHeart() {
-      const narrow = w < 780;
-      const scale = narrow ? Math.min(w, h) * 0.017 : Math.min(w, h) * 0.0145;
-      const cx = narrow ? w * 0.5 : w * 0.27;
-      const cy = narrow ? h * 0.28 : h * 0.36;
-      heart = Array.from({ length: 1300 }, (_, i) => {
-        const t = (i / 1300) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-        const layer = Math.pow(Math.random(), 0.55);
-        const hx = 16 * Math.pow(Math.sin(t), 3);
-        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-        const tx = cx + hx * scale * layer;
-        const ty = cy + hy * scale * layer;
-        return {
-          x: cx + (Math.random() - 0.5) * 320, y: cy + (Math.random() - 0.5) * 320,
-          tx, ty, baseTx: tx, baseTy: ty,
-          size: 1.2 + Math.random() * 1.8,
-          hue: Math.random() > 0.25 ? "255, 77, 121" : "245, 201, 123"
-        };
-      });
-    }
-    initHeart();
-
-    function drawFlower(x, y, scale, sway, angle) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(sway);
-      ctx.strokeStyle = "#52b788";
-      ctx.lineWidth = 3.5 * scale;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, 165 * scale);
-      ctx.stroke();
-      ctx.rotate(angle);
-      for (let i = 0; i < 7; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI * 2) / 7);
-        const grad = ctx.createRadialGradient(0, -10 * scale, 2, 0, -34 * scale, 42 * scale);
-        grad.addColorStop(0, "#fff0f5");
-        grad.addColorStop(0.55, "#ff758f");
-        grad.addColorStop(1, "#c9184a");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(-22 * scale, -18 * scale, -20 * scale, -52 * scale, 0, -60 * scale);
-        ctx.bezierCurveTo(20 * scale, -52 * scale, 22 * scale, -18 * scale, 0, 0);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.fillStyle = "#ffd166";
-      ctx.beginPath();
-      ctx.arc(0, 0, 10 * scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    document.getElementById("openBtn").onclick = () => {
-      document.getElementById("intro").classList.add("hidden");
-      document.getElementById("page").classList.add("visible");
-      opened = true;
-      t0 = performance.now();
-      initHeart();
-    };
-
-    function loop(now) {
-      ctx.fillStyle = "rgba(7, 5, 10, 0.24)";
-      ctx.fillRect(0, 0, w, h);
-
-      for (const s of stars) {
-        s.tw += s.sp;
-        const a = 0.22 + 0.5 * (0.5 + 0.5 * Math.sin(s.tw));
-        ctx.fillStyle = `rgba(255, 245, 248, ${a})`;
-        ctx.beginPath();
-        ctx.arc(s.x % w, s.y % h, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (opened) {
-        const elapsed = (now - t0) / 1000;
-        const pulse = 1 + Math.sin(elapsed * 2.2) * 0.03;
-        const narrow = w < 780;
-        const cx = narrow ? w * 0.5 : w * 0.27;
-        const cy = narrow ? h * 0.28 : h * 0.36;
-
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        for (const p of heart) {
-          const tx = cx + (p.baseTx - cx) * pulse;
-          const ty = cy + (p.baseTy - cy) * pulse;
-          p.x += (tx - p.x) * 0.055;
-          p.y += (ty - p.y) * 0.055;
-          ctx.fillStyle = `rgba(${p.hue}, 0.76)`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.62, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        const bloom = Math.min(1, elapsed / 2.2);
-        const fx = narrow ? w * 0.5 : w * 0.73;
-        const fy = narrow ? h * 0.52 : h * 0.34;
-        const sway = Math.sin(elapsed * 1.1) * 0.05;
-        drawFlower(fx - 64 * bloom, fy + 18, 0.72 * bloom, sway, 0.2);
-        drawFlower(fx + 64 * bloom, fy + 24, 0.68 * bloom, -sway, -0.3);
-        drawFlower(fx, fy - 42 * bloom, 0.88 * bloom, sway, 0.05);
-      }
-
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>
