@@ -5,8 +5,7 @@ document.getElementById("daysCount").textContent = diffDays;
 const ensureLove = (arr) =>
   arr.map((txt) => {
     const clean = txt.trim();
-    if (/te amo/i.test(clean)) return clean;
-    return `${clean.replace(/[.!?…]+$/, "")}. Te amo.`;
+    return /te amo/i.test(clean) ? clean : `${clean.replace(/[.!?…]+$/, "")}. Te amo.`;
   });
 
 const skyNotes = [
@@ -530,12 +529,57 @@ const PHRASES = {
   ])
 };
 
+const FLOWERS_22 = [
+  { name: "Rosa rubí", petals: 6, main: "#ff4d8d", inner: "#ffd6e7", center: "#ffd166" },
+  { name: "Girasol dorado", petals: 12, main: "#ffb703", inner: "#ffd166", center: "#5c2c16" },
+  { name: "Tulipán coral", petals: 5, main: "#ff6b6b", inner: "#ffb5a7", center: "#fff3b0" },
+  { name: "Lavanda real", petals: 8, main: "#9b5de5", inner: "#e0aaff", center: "#ffd166" },
+  { name: "Loto celeste", petals: 10, main: "#48cae4", inner: "#caf0f8", center: "#ffd166" },
+  { name: "Peonía cereza", petals: 9, main: "#f72585", inner: "#ffc2d1", center: "#ffe5ec" },
+  { name: "Margarita sol", petals: 10, main: "#ffffff", inner: "#ffe5ec", center: "#ffb703" },
+  { name: "Dalia ámbar", petals: 12, main: "#f77f00", inner: "#fcbf49", center: "#780000" },
+  { name: "Orquídea lila", petals: 6, main: "#c77dff", inner: "#f3d5ff", center: "#ff4d8d" },
+  { name: "Hibisco carmesí", petals: 5, main: "#e63946", inner: "#ff8fa3", center: "#ffd166" },
+  { name: "Camelia alba", petals: 8, main: "#ff85a1", inner: "#fff0f3", center: "#f5c97b" },
+  { name: "Azucena aurora", petals: 6, main: "#ffcad4", inner: "#ffffff", center: "#e09f3e" },
+  { name: "Jazmín estelar", petals: 5, main: "#f8f9fa", inner: "#e2ece9", center: "#ffd166" },
+  { name: "Hortensia azul", petals: 8, main: "#4ea8de", inner: "#bfe3ff", center: "#fff3b0" },
+  { name: "Cosmos rosa", petals: 7, main: "#ff5c8a", inner: "#ffb3c6", center: "#ffd166" },
+  { name: "Amapola viva", petals: 4, main: "#ff2a55", inner: "#ff9ebb", center: "#2b193d" },
+  { name: "Magnolia crema", petals: 6, main: "#fde2e4", inner: "#ffffff", center: "#d4a373" },
+  { name: "Violeta noche", petals: 5, main: "#7209b7", inner: "#d8bbff", center: "#ffd166" },
+  { name: "Caléndula miel", petals: 11, main: "#fb8500", inner: "#ffe169", center: "#6a2c70" },
+  { name: "Crisantemo luz", petals: 12, main: "#ff99c8", inner: "#fcf6bd", center: "#ff4d8d" },
+  { name: "Nardo lunar", petals: 6, main: "#edf2fb", inner: "#d7e3fc", center: "#ffd166" },
+  { name: "Flor de cerezo", petals: 5, main: "#ff9ebb", inner: "#ffe5ec", center: "#b5175b" }
+];
+
 const decks = Object.fromEntries(Object.keys(PHRASES).map((k) => [k, []]));
 function pickPhrase(mood) {
-  if (!decks[mood].length) {
-    decks[mood] = [...PHRASES[mood]].sort(() => Math.random() - 0.5);
-  }
+  if (!decks[mood].length) decks[mood] = [...PHRASES[mood]].sort(() => Math.random() - 0.5);
   return decks[mood].pop();
+}
+
+// Sonido pop para burbujas (Web Audio)
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playPop() {
+  try {
+    const ctxAudio = ensureAudio();
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(340 + Math.random() * 140, ctxAudio.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(110, ctxAudio.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.12, ctxAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.1);
+    osc.connect(gain).connect(ctxAudio.destination);
+    osc.start();
+    osc.stop(ctxAudio.currentTime + 0.11);
+  } catch (_) {}
 }
 
 // Carta superior
@@ -548,35 +592,57 @@ renderNote();
 document.getElementById("nextBtn").onclick = () => { noteIdx = (noteIdx + 1) % skyNotes.length; renderNote(); };
 document.getElementById("prevBtn").onclick = () => { noteIdx = (noteIdx - 1 + skyNotes.length) % skyNotes.length; renderNote(); };
 
-// Modal y juegos
+// Modal y 5 juegos
 const modal = document.getElementById("gameModal");
 const stage = document.getElementById("gameStage");
 const revealBox = document.getElementById("revealBox");
 const revealText = document.getElementById("revealText");
 const revealMeta = document.getElementById("revealMeta");
 let currentMood = "feliz";
+let plantRound = 0;
 
 const META = {
-  feliz: { title: "Tragamonedas de 32 casillas", hint: "Inserta tu moneda para girar por el borde (4 casillas por lado) y detenerte en una." },
-  triste: { title: "Planta de la calma", hint: "Toca regar hasta completar el 100% para que florezca tu mensaje." },
-  enojada: { title: "Bubble wrap anti-estrés", hint: "Revienta las burbujas; la dorada (o la última) guarda la nota." },
-  desmotivada: { title: "Cielo de luciérnagas", hint: "Enciende al menos 5 estrellas para iluminar el cielo." },
-  preocupada: { title: "Frasco de notas flotantes", hint: "Sacude el frasco para que salga y se abra un papelito." }
+  feliz: { title: "Tragamonedas de 32 casillas", hint: "Inserta tu moneda para girar por el borde y detenerte en una casilla." },
+  triste: { title: "Jardín de 22 flores", hint: "Echa agua hasta que crezca el tallo y florezca una flor distinta." },
+  enojada: { title: "Bubble wrap con sonido", hint: "Revienta las burbujas; al encontrar la oculta, se reinician solas." },
+  desmotivada: { title: "Paisaje de 5 luces", hint: "Enciende las 5 estrellas para iluminar el paisaje nocturno." },
+  preocupada: { title: "Dispensadora de notas", hint: "Pon tu moneda para girar la perilla y liberar la cápsula." }
 };
 
 function showReveal(mood, label) {
-  revealMeta.textContent = `${mood.toUpperCase()} · ${label}`;
+  revealMeta.textContent = `${mood} · ${label}`;
   revealText.textContent = pickPhrase(mood);
   revealBox.classList.add("show");
 }
 
 function buildPerimeter32() {
   const coords = [];
-  for (let c = 1; c <= 6; c++) coords.push([1, c]);
-  for (let r = 2; r <= 6; r++) coords.push([r, 6]);
-  for (let c = 5; c >= 1; c--) coords.push([6, c]);
-  for (let r = 5; r >= 2; r--) coords.push([r, 1]);
+  for (let c = 1; c <= 9; c++) coords.push([1, c]);
+  for (let r = 2; r <= 9; r++) coords.push([r, 9]);
+  for (let c = 8; c >= 1; c--) coords.push([9, c]);
+  for (let r = 8; r >= 2; r--) coords.push([r, 1]);
   return coords.slice(0, 32);
+}
+
+function flowerSvg(spec, heightScale, bloomScale) {
+  const stemTop = 185 - heightScale * 95;
+  let petalsMarkup = "";
+  for (let i = 0; i < spec.petals; i++) {
+    const angle = (i * 360) / spec.petals;
+    petalsMarkup += `<ellipse cx="0" cy="${-18 * bloomScale}" rx="${8 * bloomScale}" ry="${18 * bloomScale}" fill="${i % 2 ? spec.inner : spec.main}" transform="translate(110,${stemTop}) rotate(${angle})"/>`;
+  }
+  return `
+    <g class="watering-can" id="can">
+      <rect x="166" y="18" width="46" height="28" rx="7" fill="#90e0ef"/>
+      <path d="M166 32 L136 46 L142 54 L166 42 Z" fill="#caf0f8"/>
+    </g>
+    <path d="M110 202 Q${100 + plantRound * 4} ${(202 + stemTop) / 2} 110 ${stemTop}" stroke="#52b788" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="92" cy="${(202 + stemTop) / 2 + 12}" rx="18" ry="8" fill="#40916c"/>
+    <ellipse cx="128" cy="${(202 + stemTop) / 2}" rx="18" ry="8" fill="#74c69d"/>
+    ${petalsMarkup}
+    <circle cx="110" cy="${stemTop}" r="${8 * bloomScale}" fill="${spec.center}"/>
+    <polygon points="72,196 148,196 138,218 82,218" fill="#d96b88"/>
+  `;
 }
 
 function mountGame(mood) {
@@ -607,7 +673,7 @@ function mountGame(mood) {
     center.className = "slot-center";
     const status = document.createElement("div");
     status.className = "muted";
-    status.textContent = "Listo para girar";
+    status.textContent = "Inserta tu moneda";
     const coinBtn = document.createElement("button");
     coinBtn.type = "button";
     coinBtn.className = "coin-btn";
@@ -618,17 +684,16 @@ function mountGame(mood) {
       revealBox.classList.remove("show");
       let idx = Math.floor(Math.random() * cells.length);
       const target = Math.floor(Math.random() * cells.length);
-      const totalSteps = cells.length * 2 + ((target - idx + cells.length) % cells.length);
+      const total = cells.length * 2 + ((target - idx + cells.length) % cells.length);
       let step = 0;
       const tick = () => {
         cells.forEach((c) => c.classList.remove("active"));
         cells[idx % cells.length].classList.add("active");
-        status.textContent = `Casilla ${(idx % cells.length) + 1} / 32`;
+        status.textContent = `Casilla ${(idx % cells.length) + 1}`;
         idx++;
         step++;
-        if (step <= totalSteps) {
-          setTimeout(tick, 45 + step * 3.5);
-        } else {
+        if (step <= total) setTimeout(tick, 42 + step * 3.2);
+        else {
           coinBtn.disabled = false;
           showReveal("feliz", `Casilla ${target + 1}`);
         }
@@ -644,107 +709,125 @@ function mountGame(mood) {
 
   if (mood === "triste") {
     let water = 0;
+    const spec = FLOWERS_22[plantRound % FLOWERS_22.length];
+    const heightLevel = Math.min(1, 0.35 + (plantRound % 4) * 0.21);
     const wrap = document.createElement("div");
     wrap.className = "plant-scene";
     wrap.innerHTML = `
-      <svg class="plant-svg" viewBox="0 0 180 180">
-        <g class="watering-can" id="can">
-          <rect x="108" y="18" width="44" height="28" rx="6" fill="#90e0ef"/>
-          <path d="M108 32 L78 46 L84 54 L108 42 Z" fill="#caf0f8"/>
-        </g>
-        <path d="M90 145 Q84 108 90 78" stroke="#52b788" stroke-width="6" fill="none"/>
-        <ellipse cx="70" cy="108" rx="18" ry="9" fill="#74c69d"/>
-        <ellipse cx="110" cy="96" rx="18" ry="9" fill="#74c69d"/>
-        <circle id="flowerHead" cx="90" cy="72" r="6" fill="#63d2ff"/>
-        <polygon points="55,142 125,142 115,172 65,172" fill="#b56576"/>
-      </svg>
+      <svg class="plant-svg" id="plantSvg" viewBox="0 0 220 220">${flowerSvg(spec, heightLevel, 0.25)}</svg>
       <div class="meter"><i id="waterBar"></i></div>
+      <div class="muted" id="flowerName">Brote listo · ${spec.name}</div>
       <button class="btn-primary" id="waterBtn" type="button">💧 Echar agua</button>
     `;
     stage.appendChild(wrap);
     wrap.querySelector("#waterBtn").onclick = () => {
-      water = Math.min(100, water + 25);
+      water = Math.min(100, water + 34);
       const can = wrap.querySelector("#can");
       can.classList.add("pouring");
-      setTimeout(() => can.classList.remove("pouring"), 450);
+      setTimeout(() => can.classList.remove("pouring"), 420);
       wrap.querySelector("#waterBar").style.width = `${water}%`;
-      wrap.querySelector("#flowerHead").setAttribute("r", String(6 + water * 0.16));
-      if (water >= 100) showReveal("triste", "Planta florecida");
+      const bloom = Math.max(0.25, water / 100);
+      wrap.querySelector("#plantSvg").innerHTML = flowerSvg(spec, heightLevel, bloom);
+      if (water >= 100) {
+        plantRound++;
+        wrap.querySelector("#flowerName").textContent = `Floreció: ${spec.name}`;
+        showReveal("triste", spec.name);
+      }
     };
   }
 
   if (mood === "enojada") {
-    const grid = document.createElement("div");
-    grid.className = "bubble-grid";
-    const specialIdx = Math.floor(Math.random() * 24);
-    let popped = 0;
-    for (let i = 0; i < 24; i++) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = i === specialIdx ? "bubble special" : "bubble";
-      b.onclick = () => {
-        if (b.classList.contains("popped")) return;
-        b.classList.add("popped");
-        popped++;
-        if (i === specialIdx || popped === 24) {
-          showReveal("enojada", i === specialIdx ? "Burbuja dorada" : "Todas reventadas");
-        }
-      };
-      grid.appendChild(b);
-    }
-    stage.appendChild(grid);
+    const buildBubbles = () => {
+      stage.innerHTML = "";
+      const grid = document.createElement("div");
+      grid.className = "bubble-grid";
+      const hiddenIdx = Math.floor(Math.random() * 24);
+      for (let i = 0; i < 24; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bubble";
+        b.onclick = () => {
+          if (b.classList.contains("popped")) return;
+          b.classList.add("popped");
+          playPop();
+          if (i === hiddenIdx) {
+            showReveal("enojada", "Nota encontrada · Reiniciando burbujas");
+            setTimeout(buildBubbles, 900);
+          }
+        };
+        grid.appendChild(b);
+      }
+      stage.appendChild(grid);
+    };
+    buildBubbles();
   }
 
   if (mood === "desmotivada") {
-    const field = document.createElement("div");
-    field.className = "star-field";
+    const box = document.createElement("div");
+    box.className = "landscape-box";
+    box.innerHTML = `
+      <svg class="landscape-svg" id="landSvg" viewBox="0 0 600 260" preserveAspectRatio="none">
+        <rect width="600" height="260" fill="#17113b"/>
+        <circle cx="510" cy="58" r="28" fill="#ffe699"/>
+        <polygon points="0,190 150,95 310,190" fill="#2d1e52"/>
+        <polygon points="220,190 405,82 600,190" fill="#3c2669"/>
+        <rect y="185" width="600" height="75" fill="#112b4a"/>
+        <ellipse cx="510" cy="222" rx="58" ry="12" fill="#ffe699" opacity="0.45"/>
+      </svg>
+    `;
+    const spots = [[14, 34], [32, 56], [50, 26], [68, 52], [84, 30]];
     let lit = 0;
-    const spots = [
-      [18, 30], [36, 68], [52, 24], [70, 62], [84, 34],
-      [26, 80], [60, 82], [88, 76], [44, 48]
-    ];
     spots.forEach(([x, y]) => {
-      const node = document.createElement("button");
-      node.type = "button";
-      node.className = "star-node";
-      node.style.left = `${x}%`;
-      node.style.top = `${y}%`;
-      node.textContent = "✦";
-      node.onclick = () => {
-        if (node.classList.contains("lit")) return;
-        node.classList.add("lit");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star-light";
+      btn.style.left = `${x}%`;
+      btn.style.top = `${y}%`;
+      btn.textContent = "✦";
+      btn.onclick = () => {
+        if (btn.classList.contains("on")) return;
+        btn.classList.add("on");
         lit++;
-        if (lit >= 5) showReveal("desmotivada", `${lit} estrellas encendidas`);
+        const level = 0.18 + (lit / spots.length) * 0.88;
+        box.querySelector("#landSvg").style.filter = `brightness(${level.toFixed(2)}) saturate(${(0.45 + lit * 0.2).toFixed(2)})`;
+        if (lit === spots.length) showReveal("desmotivada", "5 / 5 luces encendidas");
       };
-      field.appendChild(node);
+      box.appendChild(btn);
     });
-    stage.appendChild(field);
+    stage.appendChild(box);
   }
 
   if (mood === "preocupada") {
     const wrap = document.createElement("div");
-    wrap.className = "calm-wrap";
-    const jar = document.createElement("button");
-    jar.type = "button";
-    jar.className = "calm-jar";
-    for (let i = 0; i < 8; i++) {
-      const slip = document.createElement("span");
-      slip.className = "slip";
-      slip.style.left = `${16 + (i % 3) * 28}%`;
-      slip.style.top = `${35 + Math.floor(i / 3) * 24}%`;
-      jar.appendChild(slip);
-    }
-    const hint = document.createElement("span");
-    hint.className = "muted";
-    hint.textContent = "Toca el frasco para sacudirlo";
-    jar.onclick = () => {
-      jar.classList.remove("shake");
-      void jar.offsetWidth;
-      jar.classList.add("shake");
-      setTimeout(() => showReveal("preocupada", "Papelito desplegado"), 950);
-    };
-    wrap.append(jar, hint);
+    wrap.className = "gumball-wrap";
+    wrap.innerHTML = `
+      <svg class="gumball-svg" viewBox="0 0 165 215">
+        <circle cx="82" cy="70" r="52" fill="rgba(255,255,255,0.16)" stroke="#ffd6e7" stroke-width="3"/>
+        <circle cx="62" cy="84" r="11" fill="#ff7aa2"/>
+        <circle cx="86" cy="88" r="11" fill="#ffd166"/>
+        <circle cx="104" cy="78" r="11" fill="#6ee7b7"/>
+        <circle cx="74" cy="64" r="11" fill="#56cfe1"/>
+        <rect x="44" y="114" width="76" height="82" rx="18" fill="#ff2e74"/>
+        <g class="knob-group" id="knob">
+          <circle cx="82" cy="152" r="17" fill="#ffd166"/>
+          <rect x="78" y="136" width="8" height="32" rx="3" fill="#fff4c2"/>
+        </g>
+        <rect x="64" y="176" width="36" height="18" rx="5" fill="#1a0922"/>
+      </svg>
+      <button class="coin-btn" id="dispenseBtn" type="button">🪙 Poner moneda</button>
+    `;
     stage.appendChild(wrap);
+    wrap.querySelector("#dispenseBtn").onclick = (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const knob = wrap.querySelector("#knob");
+      knob.classList.add("spin");
+      setTimeout(() => {
+        knob.classList.remove("spin");
+        btn.disabled = false;
+        showReveal("preocupada", "Cápsula liberada");
+      }, 650);
+    };
   }
 }
 
@@ -762,26 +845,26 @@ document.getElementById("closeModal").onclick = () => {
 document.getElementById("playAgainBtn").onclick = () => mountGame(currentMood);
 
 // Melodía suave opcional
-let audioCtx = null, soundOn = false, timer = null;
+let soundOn = false, timer = null;
 const chord = [261.63, 329.63, 392.0, 493.88, 587.33];
 document.getElementById("soundBtn").onclick = () => {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const ctxAudio = ensureAudio();
   soundOn = !soundOn;
   document.getElementById("soundBtn").textContent = soundOn ? "♪ Melodía: On" : "♪ Melodía: Off";
   if (soundOn) {
     let step = 0;
     const play = () => {
       if (!soundOn) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
       osc.type = "sine";
       osc.frequency.value = chord[step % chord.length];
-      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.6);
-      osc.connect(gain).connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0.0001, ctxAudio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.032, ctxAudio.currentTime + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + 2.6);
+      osc.connect(gain).connect(ctxAudio.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 2.7);
+      osc.stop(ctxAudio.currentTime + 2.7);
       step++;
       timer = setTimeout(play, 1400);
     };
@@ -791,7 +874,7 @@ document.getElementById("soundBtn").onclick = () => {
   }
 };
 
-// Fondo Canvas (estrellas, corazón y flores)
+// Canvas visible también en móvil (corazón + flores + estrellas)
 const canvas = document.getElementById("sky");
 const ctx = canvas.getContext("2d");
 let w, h, dpr, opened = false, t0 = 0, heart = [];
@@ -800,47 +883,47 @@ const resize = () => {
   w = window.innerWidth; h = window.innerHeight;
   canvas.width = w * dpr; canvas.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (opened) initHeart();
 };
 resize();
 window.addEventListener("resize", resize);
 
-const stars = Array.from({ length: 220 }, () => ({
-  x: Math.random() * 2000, y: Math.random() * 1200,
-  r: Math.random() * 1.4 + 0.3, tw: Math.random() * Math.PI * 2, sp: 0.01 + Math.random() * 0.02
+const stars = Array.from({ length: 240 }, () => ({
+  x: Math.random() * 2000, y: Math.random() * 1400,
+  r: Math.random() * 1.7 + 0.4, tw: Math.random() * Math.PI * 2, sp: 0.015 + Math.random() * 0.025
 }));
 
 function initHeart() {
   const narrow = w < 780;
-  const scale = narrow ? Math.min(w, h) * 0.017 : Math.min(w, h) * 0.0145;
-  const cx = narrow ? w * 0.5 : w * 0.27;
+  const scale = narrow ? Math.min(w, h) * 0.015 : Math.min(w, h) * 0.0155;
+  const cx = narrow ? w * 0.34 : w * 0.27;
   const cy = narrow ? h * 0.28 : h * 0.36;
-  heart = Array.from({ length: 1200 }, (_, i) => {
-    const t = (i / 1200) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-    const layer = Math.pow(Math.random(), 0.55);
+  heart = Array.from({ length: 1300 }, (_, i) => {
+    const t = (i / 1300) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+    const layer = Math.pow(Math.random(), 0.52);
     const hx = 16 * Math.pow(Math.sin(t), 3);
     const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
     const tx = cx + hx * scale * layer;
     const ty = cy + hy * scale * layer;
-    return { x: cx + (Math.random() - 0.5) * 300, y: cy + (Math.random() - 0.5) * 300, tx, ty, baseTx: tx, baseTy: ty, size: 1.2 + Math.random() * 1.7, hue: Math.random() > 0.25 ? "255, 77, 121" : "245, 201, 123" };
+    return { x: cx + (Math.random() - 0.5) * 260, y: cy + (Math.random() - 0.5) * 260, tx, ty, baseTx: tx, baseTy: ty, size: 1.4 + Math.random() * 1.9, hue: Math.random() > 0.25 ? "255, 77, 141" : "255, 209, 102" };
   });
 }
-initHeart();
 
 function drawFlower(x, y, scale, sway, angle) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
-  ctx.strokeStyle = "#52b788"; ctx.lineWidth = 3.5 * scale;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 165 * scale); ctx.stroke();
+  ctx.strokeStyle = "#74c69d"; ctx.lineWidth = 3.5 * scale;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 140 * scale); ctx.stroke();
   ctx.rotate(angle);
   for (let i = 0; i < 7; i++) {
     ctx.save(); ctx.rotate((i * Math.PI * 2) / 7);
-    const grad = ctx.createRadialGradient(0, -10 * scale, 2, 0, -34 * scale, 42 * scale);
-    grad.addColorStop(0, "#fff0f5"); grad.addColorStop(0.55, "#ff758f"); grad.addColorStop(1, "#c9184a");
+    const grad = ctx.createRadialGradient(0, -10 * scale, 2, 0, -30 * scale, 38 * scale);
+    grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.5, "#ff7aa2"); grad.addColorStop(1, "#ff2e74");
     ctx.fillStyle = grad; ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.bezierCurveTo(-22 * scale, -18 * scale, -20 * scale, -52 * scale, 0, -60 * scale);
-    ctx.bezierCurveTo(20 * scale, -52 * scale, 22 * scale, -18 * scale, 0, 0);
+    ctx.moveTo(0, 0); ctx.bezierCurveTo(-18 * scale, -16 * scale, -18 * scale, -46 * scale, 0, -54 * scale);
+    ctx.bezierCurveTo(18 * scale, -46 * scale, 18 * scale, -16 * scale, 0, 0);
     ctx.fill(); ctx.restore();
   }
-  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(0, 0, 10 * scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(0, 0, 9 * scale, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
@@ -851,35 +934,38 @@ document.getElementById("openBtn").onclick = () => {
 };
 
 function loop(now) {
-  ctx.fillStyle = "rgba(7, 5, 10, 0.24)"; ctx.fillRect(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h);
   for (const s of stars) {
     s.tw += s.sp;
-    const a = 0.22 + 0.5 * (0.5 + 0.5 * Math.sin(s.tw));
-    ctx.fillStyle = `rgba(255, 245, 248, ${a})`;
+    const a = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(s.tw));
+    ctx.fillStyle = `rgba(255, 244, 250, ${a})`;
     ctx.beginPath(); ctx.arc(s.x % w, s.y % h, s.r, 0, Math.PI * 2); ctx.fill();
   }
   if (opened) {
     const elapsed = (now - t0) / 1000;
-    const pulse = 1 + Math.sin(elapsed * 2.2) * 0.03;
+    const pulse = 1 + Math.sin(elapsed * 2.2) * 0.035;
     const narrow = w < 780;
-    const cx = narrow ? w * 0.5 : w * 0.27;
+    const cx = narrow ? w * 0.34 : w * 0.27;
     const cy = narrow ? h * 0.28 : h * 0.36;
+
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (const p of heart) {
       const tx = cx + (p.baseTx - cx) * pulse;
       const ty = cy + (p.baseTy - cy) * pulse;
-      p.x += (tx - p.x) * 0.055; p.y += (ty - p.y) * 0.055;
-      ctx.fillStyle = `rgba(${p.hue}, 0.76)`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.62, 0, Math.PI * 2); ctx.fill();
+      p.x += (tx - p.x) * 0.07; p.y += (ty - p.y) * 0.07;
+      ctx.fillStyle = `rgba(${p.hue}, 0.86)`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    const bloom = Math.min(1, elapsed / 2.2);
-    const fx = narrow ? w * 0.5 : w * 0.73;
-    const fy = narrow ? h * 0.52 : h * 0.34;
-    const sway = Math.sin(elapsed * 1.1) * 0.05;
-    drawFlower(fx - 64 * bloom, fy + 18, 0.72 * bloom, sway, 0.2);
-    drawFlower(fx + 64 * bloom, fy + 24, 0.68 * bloom, -sway, -0.3);
-    drawFlower(fx, fy - 42 * bloom, 0.88 * bloom, sway, 0.05);
+
+    const bloom = Math.min(1, elapsed / 1.8);
+    const fx = narrow ? w * 0.78 : w * 0.73;
+    const fy = narrow ? h * 0.24 : h * 0.32;
+    const sc = narrow ? 0.62 : 0.9;
+    const sway = Math.sin(elapsed * 1.2) * 0.06;
+    drawFlower(fx - 38 * bloom * sc, fy + 16, 0.74 * bloom * sc, sway, 0.2);
+    drawFlower(fx + 38 * bloom * sc, fy + 22, 0.7 * bloom * sc, -sway, -0.3);
+    drawFlower(fx, fy - 28 * bloom * sc, 0.88 * bloom * sc, sway, 0.05);
   }
   requestAnimationFrame(loop);
 }
