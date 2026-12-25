@@ -3,115 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Para mi Alexita</title>
+  <title>Alexita — Carta en el cielo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #07050a;
+      --rose: #ff4d79;
+      --gold: #f5c97b;
+      --ink: #fff5f8;
+      --muted: rgba(255, 232, 239, 0.72);
+      --glass: rgba(18, 12, 24, 0.58);
+      --border: rgba(255, 205, 220, 0.2);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
-      background: #050508;
-      color: #fff;
-      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       overflow: hidden;
     }
     canvas {
-      display: block;
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
+      display: block;
     }
+
+    /* Portada */
     #intro {
       position: fixed;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: radial-gradient(circle at center, #16090d 0%, #050508 75%);
-      z-index: 10;
-      text-align: center;
+      z-index: 20;
+      display: grid;
+      place-items: center;
       padding: 24px;
-      transition: opacity 0.7s ease;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(255, 77, 121, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(245, 201, 123, 0.14), transparent 50%),
+        #07050a;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
     }
-    #intro.hide { opacity: 0; pointer-events: none; }
-    .eyebrow {
-      font-size: 0.85rem;
-      letter-spacing: 0.25em;
+    #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-box {
+      max-width: 520px;
+      width: 100%;
+      padding: 44px 34px;
+      border-radius: 28px;
+      background: rgba(16, 11, 22, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: #d6b8be;
+      color: var(--gold);
+      margin-bottom: 14px;
     }
-    h1 {
-      font-size: clamp(2rem, 5vw, 3.4rem);
+    .intro-box h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
       font-weight: 500;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      margin-bottom: 14px;
     }
-    h1 span { color: #ff3b5c; font-style: italic; }
-    #btnStart {
-      margin-top: 10px;
-      padding: 12px 28px;
+    .intro-box h1 em { color: var(--rose); font-style: italic; }
+    .intro-box p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 28px;
+    }
+    .btn-primary {
+      appearance: none;
+      border: 1px solid rgba(245, 201, 123, 0.55);
+      background: linear-gradient(135deg, rgba(255, 77, 121, 0.32), rgba(245, 201, 123, 0.22));
+      color: var(--ink);
+      padding: 13px 30px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 120, 145, 0.6);
-      background: rgba(255, 59, 92, 0.14);
-      color: #ffd6de;
-      font-size: 0.95rem;
-      letter-spacing: 0.14em;
-      cursor: pointer;
-      transition: transform 0.2s, background 0.2s;
-    }
-    #btnStart:hover { transform: scale(1.05); background: rgba(255, 59, 92, 0.28); }
-    #overlayText {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      pointer-events: none;
-      font-size: clamp(1.4rem, 4vw, 2.8rem);
-      letter-spacing: 0.16em;
+      font-size: 0.92rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #ffe9ee;
-      text-shadow: 0 0 24px rgba(255, 70, 105, 0.65);
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      z-index: 5;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    #overlayText.show { opacity: 1; }
-    #finalTitle {
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(255, 77, 121, 0.3);
+    }
+
+    /* HUD superior */
+    .topbar {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .chip {
+      pointer-events: auto;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink); border-color: rgba(245, 201, 123, 0.5); }
+
+    /* Tarjeta de dedicatoria */
+    .letter-dock {
       position: fixed;
       left: 50%;
-      bottom: 6%;
+      bottom: 24px;
       transform: translateX(-50%);
-      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
-      color: #ff3355;
-      text-shadow: 0 0 20px rgba(255, 40, 75, 0.55);
+      z-index: 12;
+      width: min(640px, calc(100vw - 32px));
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
       opacity: 0;
-      transition: opacity 1.2s ease;
-      z-index: 6;
-      white-space: nowrap;
+      transition: opacity 0.9s ease;
     }
-    #finalTitle.show { opacity: 1; }
+    .letter-dock.visible { opacity: 1; }
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .letter-quote {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 14px;
+      min-height: 2.5em;
+    }
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255, 77, 121, 0.22); }
+    .counter {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div id="intro">
-    <div class="eyebrow">Hola amor, buenos días</div>
-    <h1>Te tengo <span>un detalle</span></h1>
-    <button id="btnStart">CLICK AQUÍ</button>
+  <canvas id="sky"></canvas>
+
+  <div class="topbar">
+    <div class="chip" id="daysChip">✨ Para Alexita · <span id="daysCount">0</span> días contando</div>
+    <button class="chip" id="soundBtn" type="button">♪ Melodía: Off</button>
   </div>
 
-  <div id="overlayText"></div>
-  <div id="finalTitle">Te Amo Mi Amor</div>
-  <canvas id="scene"></canvas>
+  <section id="intro">
+    <div class="intro-box">
+      <div class="tag">Edición privada · 2026</div>
+      <h1>Una noche para <em>Alexita</em></h1>
+      <p>No quise copiar un video cualquiera: armé este cielo con luz, flores y notas que solo tienen sentido cuando pienso en ti.</p>
+      <button class="btn-primary" id="openBtn" type="button">Abrir carta</button>
+    </div>
+  </section>
+
+  <aside class="letter-dock" id="letterDock">
+    <div class="letter-header">
+      <span>Nota para ti</span>
+      <span id="noteIndex">1 / 5</span>
+    </div>
+    <div class="letter-quote" id="quoteText"></div>
+    <div class="letter-actions">
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost" id="prevBtn" type="button">← Anterior</button>
+        <button class="btn-ghost" id="nextBtn" type="button">Siguiente nota →</button>
+      </div>
+      <span class="counter" id="sigText">— Tuyo, siempre</span>
+    </div>
+  </aside>
 
   <script>
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const intro = document.getElementById("intro");
-    const overlay = document.getElementById("overlayText");
-    const finalTitle = document.getElementById("finalTitle");
+    // Personaliza esta fecha (AAAA-MM-DD) para el contador superior
+    const START_DATE = "2025-01-01";
+    const notes = [
+      "Hay silencios contigo que me ordenan más la cabeza que mil conversaciones.",
+      "Me gusta la versión de mí que aparece cuando intentas hacerme reír sin querer.",
+      "Si el día pesa, guarda esta página como un recordatorio de que no estás sola.",
+      "No prometo un guion perfecto, sí estar presente cuando toque sumar.",
+      "Gracias por ser mi coincidencia favorita, Alexita."
+    ];
 
+    const daysEl = document.getElementById("daysCount");
+    const diffDays = Math.max(1, Math.floor((Date.now() - new Date(START_DATE + "T00:00:00").getTime()) / 86400000));
+    daysEl.textContent = diffDays;
+
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
     let w, h, dpr;
+
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
@@ -123,151 +251,222 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const stars = Array.from({ length: 420 }, () => ({
-      x: (Math.random() - 0.5) * 1600,
-      y: (Math.random() - 0.5) * 900,
-      z: Math.random() * 1200 + 100,
-      size: Math.random() * 1.6 + 0.4
+    const stars = Array.from({ length: 260 }, () => ({
+      x: Math.random() * 2000,
+      y: Math.random() * 1200,
+      r: Math.random() * 1.5 + 0.3,
+      tw: Math.random() * Math.PI * 2,
+      sp: 0.01 + Math.random() * 0.025
     }));
 
-    const rainPhrases = [
-      "Eres mi refugio", "Mi Alexita", "Te quiero mucho",
-      "Corazón grande", "Mi lugar seguro", "Siempre tú"
-    ];
-    const rain = Array.from({ length: 28 }, () => ({
-      x: Math.random() * 1400,
-      y: Math.random() * 900,
-      speed: 0.5 + Math.random() * 1.1,
-      text: rainPhrases[Math.floor(Math.random() * rainPhrases.length)],
-      alpha: 0.14 + Math.random() * 0.25
-    }));
-
-    function heartPoints(count, scale, cx, cy) {
-      const pts = [];
-      for (let i = 0; i < count; i++) {
-        const t = Math.random() * Math.PI * 2;
-        const r = Math.sqrt(Math.random());
+    function buildHeart(count, scale, cx, cy) {
+      return Array.from({ length: count }, (_, i) => {
+        const t = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+        const layer = Math.pow(Math.random(), 0.55);
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-        pts.push({
-          tx: cx + hx * scale * r,
-          ty: cy + hy * scale * r,
-          x: cx + (Math.random() - 0.5) * 500,
-          y: cy + (Math.random() - 0.5) * 500,
-          color: Math.random() > 0.25 ? "#ff2a4b" : "#ff8fa3"
-        });
-      }
-      return pts;
+        const tx = cx + hx * scale * layer;
+        const ty = cy + hy * scale * layer;
+        return {
+          x: cx + (Math.random() - 0.5) * w * 0.6,
+          y: cy + (Math.random() - 0.5) * h * 0.6,
+          tx, ty,
+          baseTx: tx, baseTy: ty,
+          size: 1.3 + Math.random() * 2.1,
+          hue: Math.random() > 0.25 ? "255, 77, 121" : "245, 201, 123",
+          phase: Math.random() * Math.PI * 2
+        };
+      });
     }
 
+    let opened = false;
+    let t0 = 0;
     let heart = [];
-    let phase = "idle";
-    let startTime = 0;
 
-    function setPhrase(text, ms) {
-      overlay.textContent = text;
-      overlay.classList.add("show");
-      setTimeout(() => overlay.classList.remove("show"), ms);
+    function initHeart() {
+      const narrow = w < 780;
+      heart = buildHeart(
+        1500,
+        narrow ? Math.min(w, h) * 0.019 : Math.min(w, h) * 0.016,
+        narrow ? w * 0.5 : w * 0.27,
+        narrow ? h * 0.32 : h * 0.44
+      );
     }
+    initHeart();
 
-    function drawFlower(cx, cy, bloom) {
+    function drawBotanicalFlower(x, y, scale, sway, angle) {
       ctx.save();
-      ctx.translate(cx, cy);
-      // Tallo
-      ctx.strokeStyle = "#2e7d4b";
-      ctx.lineWidth = 3;
+      ctx.translate(x, y);
+      ctx.rotate(sway);
+
+      // Tallo degradado
+      const stemGrad = ctx.createLinearGradient(0, 0, 0, 190 * scale);
+      stemGrad.addColorStop(0, "#74c69d");
+      stemGrad.addColorStop(1, "#1b4332");
+      ctx.strokeStyle = stemGrad;
+      ctx.lineWidth = 4 * scale;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-8, 70, 0, 145);
+      ctx.quadraticCurveTo(14 * scale, 95 * scale, 0, 190 * scale);
       ctx.stroke();
 
-      // Pétalos
-      const petals = 6;
+      // Hoja
+      ctx.save();
+      ctx.translate(4 * scale, 110 * scale);
+      ctx.rotate(-0.55);
+      ctx.fillStyle = "rgba(116, 198, 157, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(26 * scale, 0, 28 * scale, 10 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Pétalos en capas
+      ctx.rotate(angle);
+      const petals = 7;
       for (let i = 0; i < petals; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / petals);
-        const len = (24 + Math.sin(bloom * Math.PI) * 24) * bloom;
-        ctx.fillStyle = i % 2 === 0 ? "#ff8fa3" : "#ffb3c1";
+        const grad = ctx.createRadialGradient(0, -10 * scale, 2, 0, -34 * scale, 44 * scale);
+        grad.addColorStop(0, "#fff0f5");
+        grad.addColorStop(0.55, "#ff758f");
+        grad.addColorStop(1, "#c9184a");
+        ctx.fillStyle = grad;
+        ctx.shadowColor = "rgba(255, 77, 121, 0.35)";
+        ctx.shadowBlur = 14;
         ctx.beginPath();
-        ctx.ellipse(0, -len * 0.65, 11 * bloom, len * 0.65, 0, 0, Math.PI * 2);
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-24 * scale, -18 * scale, -22 * scale, -56 * scale, 0, -64 * scale);
+        ctx.bezierCurveTo(22 * scale, -56 * scale, 24 * scale, -18 * scale, 0, 0);
         ctx.fill();
         ctx.restore();
       }
-      ctx.fillStyle = "#ffd166";
+
+      // Centro dorado
+      const centerGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, 14 * scale);
+      centerGrad.addColorStop(0, "#fff3b0");
+      centerGrad.addColorStop(1, "#e09f3e");
+      ctx.fillStyle = centerGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, 6 * bloom, 0, Math.PI * 2);
+      ctx.arc(0, 0, 11 * scale, 0, Math.PI * 2);
       ctx.fill();
+
       ctx.restore();
     }
 
-    document.getElementById("btnStart").addEventListener("click", () => {
-      intro.classList.add("hide");
-      phase = "running";
-      startTime = performance.now();
-      const isNarrow = w < 720;
-      heart = heartPoints(
-        900,
-        isNarrow ? 9 : 12,
-        isNarrow ? w * 0.5 : w * 0.28,
-        isNarrow ? h * 0.34 : h * 0.46
-      );
+    // Notas interactivas
+    let noteIdx = 0;
+    const quoteEl = document.getElementById("quoteText");
+    const indexEl = document.getElementById("noteIndex");
+    function renderNote() {
+      quoteEl.textContent = notes[noteIdx];
+      indexEl.textContent = `${noteIdx + 1} / ${notes.length}`;
+    }
+    renderNote();
 
-      setPhrase("Eres la magia de mis días", 3400);
-      setTimeout(() => setPhrase("Mi refugio perfecto", 3400), 4200);
-      setTimeout(() => finalTitle.classList.add("show"), 8200);
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      noteIdx = (noteIdx + 1) % notes.length;
+      renderNote();
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      noteIdx = (noteIdx - 1 + notes.length) % notes.length;
+      renderNote();
     });
 
-    function render(now) {
-      ctx.fillStyle = "rgba(5, 5, 8, 0.28)";
+    // Melodía suave opcional (Web Audio API)
+    let audioCtx = null, soundOn = false, timer = null;
+    const chord = [261.63, 329.63, 392.0, 493.88, 587.33];
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "♪ Melodía: On" : "♪ Melodía: Off";
+      if (soundOn) {
+        let step = 0;
+        const playNote = () => {
+          if (!soundOn) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = chord[step % chord.length];
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 2.9);
+          step++;
+          timer = setTimeout(playNote, 1400);
+        };
+        playNote();
+      } else {
+        clearTimeout(timer);
+      }
+    });
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("letterDock").classList.add("visible");
+      opened = true;
+      t0 = performance.now();
+      initHeart();
+    });
+
+    function loop(now) {
+      ctx.fillStyle = "rgba(7, 5, 10, 0.22)";
       ctx.fillRect(0, 0, w, h);
 
-      // Estrellas
+      // Nebulosa suave
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, Math.max(w, h) * 0.55);
+      glow.addColorStop(0, "rgba(255, 77, 121, 0.08)");
+      glow.addColorStop(0.5, "rgba(120, 50, 110, 0.04)");
+      glow.addColorStop(1, "rgba(7, 5, 10, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Estrellas titilantes
       for (const s of stars) {
-        s.z -= phase === "running" ? 5.5 : 1.5;
-        if (s.z < 1) s.z = 1200;
-        const k = 420 / s.z;
-        const px = w / 2 + s.x * k;
-        const py = h / 2 + s.y * k;
-        if (px >= 0 && px <= w && py >= 0 && py <= h) {
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
-          ctx.fillRect(px, py, s.size * k * 0.6, s.size * k * 0.6);
-        }
+        s.tw += s.sp;
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.tw));
+        ctx.fillStyle = `rgba(255, 245, 248, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x % w, s.y % h, s.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      if (phase === "running") {
-        const elapsed = (now - startTime) / 1000;
+      if (opened) {
+        const elapsed = (now - t0) / 1000;
+        const pulse = 1 + Math.sin(elapsed * 2.2) * 0.035;
 
-        if (elapsed > 7.5) {
-          // Lluvia de frases al fondo
-          ctx.font = "14px sans-serif";
-          for (const r of rain) {
-            r.y += r.speed;
-            if (r.y > h) { r.y = -20; r.x = Math.random() * w; }
-            ctx.fillStyle = `rgba(255, 160, 180, ${r.alpha})`;
-            ctx.fillText(r.text, r.x, r.y);
-          }
-
-          // Corazón de partículas
-          for (const p of heart) {
-            p.x += (p.tx - p.x) * 0.045;
-            p.y += (p.ty - p.y) * 0.045;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, 2.4, 2.4);
-          }
-
-          // Flores a la derecha (o abajo en móvil)
-          const bloom = Math.min(1, (elapsed - 7.5) / 3.5);
-          const fx = w < 720 ? w * 0.5 : w * 0.72;
-          const fy = w < 720 ? h * 0.68 : h * 0.44;
-          drawFlower(fx - 45, fy + 10, bloom);
-          drawFlower(fx + 45, fy + 15, bloom * 0.92);
-          drawFlower(fx, fy - 42, bloom);
+        // Corazón de partículas
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of heart) {
+          const cx = w < 780 ? w * 0.5 : w * 0.27;
+          const cy = w < 780 ? h * 0.32 : h * 0.44;
+          const tx = cx + (p.baseTx - cx) * pulse;
+          const ty = cy + (p.baseTy - cy) * pulse;
+          p.x += (tx - p.x) * 0.055;
+          p.y += (ty - p.y) * 0.055;
+          ctx.fillStyle = `rgba(${p.hue}, 0.78)`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
         }
+        ctx.restore();
+
+        // Flores botánicas a la derecha (o arriba en móvil)
+        const bloom = Math.min(1, elapsed / 2.2);
+        const fx = w < 780 ? w * 0.5 : w * 0.73;
+        const fy = w < 780 ? h * 0.56 : h * 0.42;
+        const sway = Math.sin(elapsed * 1.1) * 0.05;
+        drawBotanicalFlower(fx - 70 * bloom, fy + 20, 0.78 * bloom, sway * 0.9, 0.25);
+        drawBotanicalFlower(fx + 72 * bloom, fy + 28, 0.72 * bloom, -sway * 0.85, -0.35);
+        drawBotanicalFlower(fx, fy - 45 * bloom, 0.95 * bloom, sway, 0.05);
       }
 
-      requestAnimationFrame(render);
+      requestAnimationFrame(loop);
     }
-    requestAnimationFrame(render);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
