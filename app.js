@@ -1,6 +1,16 @@
-const START_DATE = "2025-01-01";
-const diffDays = Math.max(1, Math.floor((Date.now() - new Date(START_DATE + "T00:00:00").getTime()) / 86400000));
-document.getElementById("daysCount").textContent = diffDays;
+// Fecha de novios: 10 de diciembre de 2026, 11:22 PM (hora local)
+const RELATIONSHIP_START = new Date(2026, 11, 10, 23, 22, 0);
+const counterEl = document.getElementById("togetherCounter");
+
+function updateRelationshipCounter() {
+  const diffMs = Math.max(0, Date.now() - RELATIONSHIP_START.getTime());
+  const totalHours = Math.floor(diffMs / 3600000);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  counterEl.textContent = `${days}d ${hours}h juntos`;
+}
+updateRelationshipCounter();
+setInterval(updateRelationshipCounter, 60000);
 
 const ensureLove = (arr) =>
   arr.map((txt) => {
@@ -529,6 +539,13 @@ const PHRASES = {
   ])
 };
 
+const SLOT_EMOJIS = [
+  "🍓", "🍒", "🍑", "🍊", "🍋", "🍉", "🍇", "🍍",
+  "❤️", "💖", "💘", "💝", "🌹", "✨", "🦋", "🧸",
+  "🍓", "🍒", "🍑", "🍊", "🍋", "🍉", "🍇", "🍍",
+  "❤️", "💖", "💘", "💝", "🌹", "✨", "🦋", "🧸"
+];
+
 const FLOWERS_22 = [
   { name: "Rosa rubí", petals: 6, main: "#ff4d8d", inner: "#ffd6e7", center: "#ffd166" },
   { name: "Girasol dorado", petals: 12, main: "#ffb703", inner: "#ffd166", center: "#5c2c16" },
@@ -560,7 +577,6 @@ function pickPhrase(mood) {
   return decks[mood].pop();
 }
 
-// Sonido pop para burbujas (Web Audio)
 let audioCtx = null;
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -582,7 +598,6 @@ function playPop() {
   } catch (_) {}
 }
 
-// Carta superior
 let noteIdx = 0;
 const renderNote = () => {
   document.getElementById("quoteText").textContent = skyNotes[noteIdx];
@@ -592,7 +607,6 @@ renderNote();
 document.getElementById("nextBtn").onclick = () => { noteIdx = (noteIdx + 1) % skyNotes.length; renderNote(); };
 document.getElementById("prevBtn").onclick = () => { noteIdx = (noteIdx - 1 + skyNotes.length) % skyNotes.length; renderNote(); };
 
-// Modal y 5 juegos
 const modal = document.getElementById("gameModal");
 const stage = document.getElementById("gameStage");
 const revealBox = document.getElementById("revealBox");
@@ -602,7 +616,7 @@ let currentMood = "feliz";
 let plantRound = 0;
 
 const META = {
-  feliz: { title: "Tragamonedas de 32 casillas", hint: "Inserta tu moneda para girar por el borde y detenerte en una casilla." },
+  feliz: { title: "Tragamonedas de 32 casillas", hint: "Inserta tu moneda para girar por los emojis y detenerte en uno." },
   triste: { title: "Jardín de 22 flores", hint: "Echa agua hasta que crezca el tallo y florezca una flor distinta." },
   enojada: { title: "Bubble wrap con sonido", hint: "Revienta las burbujas; al encontrar la oculta, se reinician solas." },
   desmotivada: { title: "Paisaje de 5 luces", hint: "Enciende las 5 estrellas para iluminar el paisaje nocturno." },
@@ -624,7 +638,7 @@ function buildPerimeter32() {
   return coords.slice(0, 32);
 }
 
-function flowerSvg(spec, heightScale, bloomScale) {
+function flowerSvg(spec, heightScale, bloomScale, pouring = false) {
   const stemTop = 185 - heightScale * 95;
   let petalsMarkup = "";
   for (let i = 0; i < spec.petals; i++) {
@@ -632,10 +646,11 @@ function flowerSvg(spec, heightScale, bloomScale) {
     petalsMarkup += `<ellipse cx="0" cy="${-18 * bloomScale}" rx="${8 * bloomScale}" ry="${18 * bloomScale}" fill="${i % 2 ? spec.inner : spec.main}" transform="translate(110,${stemTop}) rotate(${angle})"/>`;
   }
   return `
-    <g class="watering-can" id="can">
+    <g class="watering-can ${pouring ? "pouring" : ""}" id="can">
       <rect x="166" y="18" width="46" height="28" rx="7" fill="#90e0ef"/>
       <path d="M166 32 L136 46 L142 54 L166 42 Z" fill="#caf0f8"/>
     </g>
+    <path class="water-stream ${pouring ? "active" : ""}" d="M138 52 Q122 92 112 ${stemTop + 14}" stroke="#72efdd" stroke-width="5" stroke-dasharray="8 6" fill="none" stroke-linecap="round"/>
     <path d="M110 202 Q${100 + plantRound * 4} ${(202 + stemTop) / 2} 110 ${stemTop}" stroke="#52b788" stroke-width="6" fill="none" stroke-linecap="round"/>
     <ellipse cx="92" cy="${(202 + stemTop) / 2 + 12}" rx="18" ry="8" fill="#40916c"/>
     <ellipse cx="128" cy="${(202 + stemTop) / 2}" rx="18" ry="8" fill="#74c69d"/>
@@ -664,7 +679,7 @@ function mountGame(mood) {
       el.className = "cell-32";
       el.style.gridRow = r;
       el.style.gridColumn = c;
-      el.textContent = i + 1;
+      el.textContent = SLOT_EMOJIS[i % SLOT_EMOJIS.length];
       board.appendChild(el);
       return el;
     });
@@ -689,13 +704,13 @@ function mountGame(mood) {
       const tick = () => {
         cells.forEach((c) => c.classList.remove("active"));
         cells[idx % cells.length].classList.add("active");
-        status.textContent = `Casilla ${(idx % cells.length) + 1}`;
+        status.textContent = `Girando ${SLOT_EMOJIS[idx % SLOT_EMOJIS.length]}`;
         idx++;
         step++;
         if (step <= total) setTimeout(tick, 42 + step * 3.2);
         else {
           coinBtn.disabled = false;
-          showReveal("feliz", `Casilla ${target + 1}`);
+          showReveal("feliz", SLOT_EMOJIS[target]);
         }
       };
       tick();
@@ -709,26 +724,33 @@ function mountGame(mood) {
 
   if (mood === "triste") {
     let water = 0;
+    let bloomed = false;
     const spec = FLOWERS_22[plantRound % FLOWERS_22.length];
     const heightLevel = Math.min(1, 0.35 + (plantRound % 4) * 0.21);
     const wrap = document.createElement("div");
     wrap.className = "plant-scene";
     wrap.innerHTML = `
-      <svg class="plant-svg" id="plantSvg" viewBox="0 0 220 220">${flowerSvg(spec, heightLevel, 0.25)}</svg>
+      <svg class="plant-svg" id="plantSvg" viewBox="0 0 220 220">${flowerSvg(spec, heightLevel, 0.25, false)}</svg>
       <div class="meter"><i id="waterBar"></i></div>
       <div class="muted" id="flowerName">Brote listo · ${spec.name}</div>
       <button class="btn-primary" id="waterBtn" type="button">💧 Echar agua</button>
     `;
     stage.appendChild(wrap);
-    wrap.querySelector("#waterBtn").onclick = () => {
+    const waterBtn = wrap.querySelector("#waterBtn");
+    const svgEl = wrap.querySelector("#plantSvg");
+    waterBtn.onclick = () => {
+      if (bloomed) return;
       water = Math.min(100, water + 34);
-      const can = wrap.querySelector("#can");
-      can.classList.add("pouring");
-      setTimeout(() => can.classList.remove("pouring"), 420);
-      wrap.querySelector("#waterBar").style.width = `${water}%`;
       const bloom = Math.max(0.25, water / 100);
-      wrap.querySelector("#plantSvg").innerHTML = flowerSvg(spec, heightLevel, bloom);
+      svgEl.innerHTML = flowerSvg(spec, heightLevel, bloom, true);
+      wrap.querySelector("#waterBar").style.width = `${water}%`;
+      setTimeout(() => {
+        svgEl.innerHTML = flowerSvg(spec, heightLevel, bloom, false);
+      }, 650);
       if (water >= 100) {
+        bloomed = true;
+        waterBtn.disabled = true;
+        waterBtn.textContent = "🌸 Ya floreció";
         plantRound++;
         wrap.querySelector("#flowerName").textContent = `Floreció: ${spec.name}`;
         showReveal("triste", spec.name);
@@ -844,7 +866,6 @@ document.getElementById("closeModal").onclick = () => {
 };
 document.getElementById("playAgainBtn").onclick = () => mountGame(currentMood);
 
-// Melodía suave opcional
 let soundOn = false, timer = null;
 const chord = [261.63, 329.63, 392.0, 493.88, 587.33];
 document.getElementById("soundBtn").onclick = () => {
@@ -877,60 +898,78 @@ document.getElementById("soundBtn").onclick = () => {
 // Canvas visible también en móvil (corazón + flores + estrellas)
 const canvas = document.getElementById("sky");
 const ctx = canvas.getContext("2d");
-let w, h, dpr, opened = false, t0 = 0, heart = [];
+let w = window.innerWidth, h = window.innerHeight, dpr = 1, opened = false, t0 = 0, heart = [];
+
+function getHeartMetrics() {
+  const narrow = w < 780;
+  const cx = narrow ? w * 0.30 : w * 0.27;
+  const cy = narrow ? Math.min(h * 0.26, 220) : h * 0.36;
+  const scale = narrow ? Math.max(5.2, Math.min(w, h) * 0.0125) : Math.min(w, h) * 0.0155;
+  return { narrow, cx, cy, scale };
+}
+
+function initHeart() {
+  const { cx, cy, scale } = getHeartMetrics();
+  const count = w < 780 ? 780 : 1300;
+  heart = Array.from({ length: count }, (_, i) => {
+    const t = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+    const layer = Math.pow(Math.random(), 0.52);
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const tx = cx + hx * scale * layer;
+    const ty = cy + hy * scale * layer;
+    return {
+      x: cx + (Math.random() - 0.5) * 180,
+      y: cy + (Math.random() - 0.5) * 180,
+      baseTx: tx,
+      baseTy: ty,
+      size: w < 780 ? 1.8 : 1.5 + Math.random() * 1.4,
+      hue: Math.random() > 0.25 ? "255, 77, 141" : "255, 209, 102"
+    };
+  });
+}
+
 const resize = () => {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth; h = window.innerHeight;
-  canvas.width = w * dpr; canvas.height = h * dpr;
+  w = window.innerWidth || document.documentElement.clientWidth || 390;
+  h = window.innerHeight || document.documentElement.clientHeight || 844;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (opened) initHeart();
 };
 resize();
 window.addEventListener("resize", resize);
 
-const stars = Array.from({ length: 240 }, () => ({
+const stars = Array.from({ length: 220 }, () => ({
   x: Math.random() * 2000, y: Math.random() * 1400,
   r: Math.random() * 1.7 + 0.4, tw: Math.random() * Math.PI * 2, sp: 0.015 + Math.random() * 0.025
 }));
 
-function initHeart() {
-  const narrow = w < 780;
-  const scale = narrow ? Math.min(w, h) * 0.015 : Math.min(w, h) * 0.0155;
-  const cx = narrow ? w * 0.34 : w * 0.27;
-  const cy = narrow ? h * 0.28 : h * 0.36;
-  heart = Array.from({ length: 1300 }, (_, i) => {
-    const t = (i / 1300) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
-    const layer = Math.pow(Math.random(), 0.52);
-    const hx = 16 * Math.pow(Math.sin(t), 3);
-    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-    const tx = cx + hx * scale * layer;
-    const ty = cy + hy * scale * layer;
-    return { x: cx + (Math.random() - 0.5) * 260, y: cy + (Math.random() - 0.5) * 260, tx, ty, baseTx: tx, baseTy: ty, size: 1.4 + Math.random() * 1.9, hue: Math.random() > 0.25 ? "255, 77, 141" : "255, 209, 102" };
-  });
-}
-
 function drawFlower(x, y, scale, sway, angle) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
-  ctx.strokeStyle = "#74c69d"; ctx.lineWidth = 3.5 * scale;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 140 * scale); ctx.stroke();
+  ctx.strokeStyle = "#74c69d"; ctx.lineWidth = Math.max(1.8, 3.5 * scale);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 120 * scale); ctx.stroke();
   ctx.rotate(angle);
   for (let i = 0; i < 7; i++) {
     ctx.save(); ctx.rotate((i * Math.PI * 2) / 7);
-    const grad = ctx.createRadialGradient(0, -10 * scale, 2, 0, -30 * scale, 38 * scale);
+    const grad = ctx.createRadialGradient(0, -10 * scale, 1.5, 0, -28 * scale, 36 * scale);
     grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.5, "#ff7aa2"); grad.addColorStop(1, "#ff2e74");
     ctx.fillStyle = grad; ctx.beginPath();
     ctx.moveTo(0, 0); ctx.bezierCurveTo(-18 * scale, -16 * scale, -18 * scale, -46 * scale, 0, -54 * scale);
     ctx.bezierCurveTo(18 * scale, -46 * scale, 18 * scale, -16 * scale, 0, 0);
     ctx.fill(); ctx.restore();
   }
-  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(0, 0, 9 * scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(0, 0, Math.max(3.5, 9 * scale), 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
 document.getElementById("openBtn").onclick = () => {
   document.getElementById("intro").classList.add("hidden");
   document.getElementById("page").classList.add("visible");
-  opened = true; t0 = performance.now(); initHeart();
+  opened = true;
+  t0 = performance.now();
+  initHeart();
 };
 
 function loop(now) {
@@ -944,28 +983,28 @@ function loop(now) {
   if (opened) {
     const elapsed = (now - t0) / 1000;
     const pulse = 1 + Math.sin(elapsed * 2.2) * 0.035;
-    const narrow = w < 780;
-    const cx = narrow ? w * 0.34 : w * 0.27;
-    const cy = narrow ? h * 0.28 : h * 0.36;
+    const { narrow, cx, cy } = getHeartMetrics();
 
-    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    ctx.save();
+    if (!narrow) ctx.globalCompositeOperation = "lighter";
     for (const p of heart) {
       const tx = cx + (p.baseTx - cx) * pulse;
       const ty = cy + (p.baseTy - cy) * pulse;
-      p.x += (tx - p.x) * 0.07; p.y += (ty - p.y) * 0.07;
-      ctx.fillStyle = `rgba(${p.hue}, 0.86)`;
+      p.x += (tx - p.x) * 0.08;
+      p.y += (ty - p.y) * 0.08;
+      ctx.fillStyle = `rgba(${p.hue}, 0.9)`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    const bloom = Math.min(1, elapsed / 1.8);
-    const fx = narrow ? w * 0.78 : w * 0.73;
-    const fy = narrow ? h * 0.24 : h * 0.32;
-    const sc = narrow ? 0.62 : 0.9;
+    const bloom = Math.min(1, elapsed / 1.6);
+    const fx = narrow ? w * 0.77 : w * 0.73;
+    const fy = narrow ? Math.min(h * 0.22, 190) : h * 0.32;
+    const sc = narrow ? 0.45 : 0.9;
     const sway = Math.sin(elapsed * 1.2) * 0.06;
-    drawFlower(fx - 38 * bloom * sc, fy + 16, 0.74 * bloom * sc, sway, 0.2);
-    drawFlower(fx + 38 * bloom * sc, fy + 22, 0.7 * bloom * sc, -sway, -0.3);
-    drawFlower(fx, fy - 28 * bloom * sc, 0.88 * bloom * sc, sway, 0.05);
+    drawFlower(fx - 34 * bloom * sc, fy + 14, 0.74 * bloom * sc, sway, 0.2);
+    drawFlower(fx + 34 * bloom * sc, fy + 18, 0.7 * bloom * sc, -sway, -0.3);
+    drawFlower(fx, fy - 24 * bloom * sc, 0.88 * bloom * sc, sway, 0.05);
   }
   requestAnimationFrame(loop);
 }
